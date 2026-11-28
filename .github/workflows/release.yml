@@ -1,6 +1,6 @@
 name: release
 
-# Pushing a tag like v0.1.0 builds the zip and opens a draft release.
+# Pushing a tag like v0.1.1 builds the zip and opens a draft release.
 # Review the draft on GitHub, then publish it yourself.
 
 on:

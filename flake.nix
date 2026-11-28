@@ -17,7 +17,7 @@
         # tests. `cargo test` runs as part of the build, so a failing test fails the build.
         packages.default = pkgs.rustPlatform.buildRustPackage {
           pname = "debloatx";
-          version = "0.1.0";
+          version = "0.1.1";
           src = ./.;
           cargoLock.lockFile = ./Cargo.lock;
           meta = {

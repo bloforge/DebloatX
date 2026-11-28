@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.1 - 2026-11-28
+
+### Window
+- A star banner at the top of the window, with a link to the repository, translated into all eight languages
+
 ### Packaging
 - Dockerfile that builds the portable code on Linux and runs its tests
 - Chocolatey package: an XML `.nuspec` and a PowerShell install script

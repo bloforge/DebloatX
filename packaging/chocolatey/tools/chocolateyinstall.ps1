@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 
 $packageName = 'debloatx'
-$url64 = 'https://github.com/bloforge/debloatx/releases/download/v0.1.0/debloatx-0.1.0-windows-x64.zip'
+$url64 = 'https://github.com/bloforge/debloatx/releases/download/v0.1.1/debloatx-0.1.1-windows-x64.zip'
 $checksum64 = 'REPLACE_WITH_SHA256_FROM_SHA256SUMS'
 $toolsDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 

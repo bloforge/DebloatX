@@ -11,7 +11,7 @@ Package manager manifests for debloatx. Each one points at the release zip.
 ## Release checklist
 
 1. Run `scripts\check.ps1` on Windows, or `bash scripts/check.sh` elsewhere. Everything must pass.
-2. Tag the release, for example `git tag -a v0.1.0 -m "debloatx 0.1.0"`, and push the tag. The release workflow builds the zip and opens a draft release.
+2. Tag the release, for example `git tag -a v0.1.1 -m "debloatx 0.1.1"`, and push the tag. The release workflow builds the zip and opens a draft release.
 3. Review the draft on GitHub, then publish it.
 4. Copy the zip's hash from `SHA256SUMS.txt` into `scoop/debloatx.json` and `winget/bloforge.debloatx.installer.yaml`.
 5. Submit the winget manifests to the winget repository. Scoop picks up the Scoop manifest from its bucket.

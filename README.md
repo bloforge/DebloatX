@@ -59,7 +59,7 @@ The translations are drafts. If a line reads wrong, open an issue or a pull requ
 Each release has a `SHA256SUMS.txt` file. In PowerShell, in the folder where you saved the zip:
 
 ```powershell
-(Get-FileHash .\debloatx-0.1.0-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+(Get-FileHash .\debloatx-0.1.1-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
 Get-Content .\SHA256SUMS.txt
 ```
 

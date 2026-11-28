@@ -1,6 +1,6 @@
 # Checks a downloaded release zip against SHA256SUMS.txt in the same folder.
 #
-#   .\scripts\verify_release.ps1 .\debloatx-0.1.0-windows-x64.zip
+#   .\scripts\verify_release.ps1 .\debloatx-0.1.1-windows-x64.zip
 #
 # Prints "ok" when the hash matches, and throws when it doesn't or the file isn't listed.
 
