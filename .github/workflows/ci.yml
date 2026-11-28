@@ -23,7 +23,8 @@ jobs:
       - run: cargo clippy --features gui --all-targets -- -D warnings
       - run: cargo test --all-targets
       - run: cargo run -q -- export --preset safe --out target/safe.reg
-      - run: node site/test/build-reg.test.js
+      - run: node site/test/build-reg.test.ts
+      - run: python tools/check_versions.py
       - run: python -m unittest discover -s tools -p "test_*.py"
 
   linux:
@@ -40,6 +41,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: bash scripts/check.sh
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile -t debloatx .
+      - run: docker run --rm debloatx --help
 
   nix:
     runs-on: ubuntu-latest

@@ -4,10 +4,13 @@ debloatx uses several languages, each for the job it's best at. This page says w
 
 | language | where | what it does | how it's checked |
 | --- | --- | --- | --- |
+| Dockerfile | `docker/Dockerfile` | builds the portable code on Linux, runs the tests, and produces a small image with the command line | `docker build` in CI |
+| XML | `packaging/chocolatey/debloatx.nuspec` | the Chocolatey package description | read by `tools/check_versions.py`; the Chocolatey install script is checked by PowerShell's parser |
 | Rust | `src/`, `tests/`, `examples/` | the tweak catalog, the undo journal, the registry and app code, the command line, and the window | `cargo test`, `cargo clippy -D warnings`, `cargo fmt --check` |
-| JavaScript | `site/app.js` | builds the same `.reg` patch as the program, in the browser | `site/test/build-reg.test.js` compares its output with `patches/*.reg` byte for byte |
+| TypeScript | `site/test/build-reg.test.ts` | checks that the browser's `.reg` builder matches the program's patch files byte for byte | run with `node` 22.6 or later, which strips the types |
+| JavaScript | `site/app.js` | builds the same `.reg` patch as the program, in the browser | the TypeScript test above imports it |
 | HTML and CSS | `site/index.html`, `site/style.css` | the project page, with the tweak picker | opened through `make site`, and by eye |
-| Python | `tools/check_patch.py` | checks a `.reg` file on its own, without the Rust code, and compares it with the catalog | `tools/test_check_patch.py` (11 tests) |
+| Python | `tools/` | `check_patch.py` checks a `.reg` file on its own; `check_versions.py` checks that every file has the same version; `release_notes.py` takes the notes for a release from the changelog | `python -m unittest discover -s tools` |
 | PowerShell | `scripts/*.ps1` | Windows checks, the release package, and checking a download against its checksum | run by CI on Windows, and by hand |
 | Bash | `scripts/check.sh`, `Makefile` | the checks on Linux, macOS, WSL, and inside Nix | run by CI on Ubuntu |
 | Nix | `flake.nix` | builds the program and runs its tests on Linux | `nix build .#default` in CI |

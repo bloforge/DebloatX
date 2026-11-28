@@ -21,10 +21,11 @@ cargo test --all-targets
 step "rust: catalog data matches the code"
 cargo run -q --example catalog_json | diff -q - site/data/catalog.json
 
-step "javascript: the browser builds the same .reg as the program"
-node site/test/build-reg.test.js
+step "typescript: the browser builds the same .reg as the program"
+node site/test/build-reg.test.ts
 
-step "python: the patch checker"
+step "python: versions agree, and the patch checker"
+python3 tools/check_versions.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 python3 tools/check_patch.py patches/safe.reg --catalog site/data/catalog.json --preset safe
 python3 tools/check_patch.py patches/all.reg --catalog site/data/catalog.json --preset all

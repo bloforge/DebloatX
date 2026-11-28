@@ -34,10 +34,19 @@ jobs:
         shell: pwsh
         run: ./scripts/build_release.ps1
 
+      - name: check every file has the same version
+        run: python tools/check_versions.py
+
+      - name: write the release notes from the changelog
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart("v")
+          python tools/release_notes.py $version --out "$env:RUNNER_TEMP/RELEASE_NOTES.md"
+
       - name: open a draft release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $files = (Get-ChildItem dist -File).FullName
-          gh release create $env:GITHUB_REF_NAME $files --draft --title "debloatx $env:GITHUB_REF_NAME" --generate-notes
+          gh release create $env:GITHUB_REF_NAME $files --draft --title "debloatx $env:GITHUB_REF_NAME" --notes-file "$env:RUNNER_TEMP/RELEASE_NOTES.md"

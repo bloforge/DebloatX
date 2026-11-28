@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chocolatey package for debloatx. The version must match Cargo.toml. -->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>debloatx</id>
+    <version>0.1.0</version>
+    <title>debloatx</title>
+    <authors>bloforge</authors>
+    <owners>bloforge</owners>
+    <projectUrl>https://github.com/bloforge/debloatx</projectUrl>
+    <projectSourceUrl>https://github.com/bloforge/debloatx</projectSourceUrl>
+    <bugTrackerUrl>https://github.com/bloforge/debloatx/issues</bugTrackerUrl>
+    <licenseUrl>https://github.com/bloforge/debloatx/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <tags>windows debloat privacy telemetry undo</tags>
+    <summary>Turn off Windows telemetry, ads, and bundled apps, with undo.</summary>
+    <description>debloatx is a Windows program with a window and a command line. Tick the changes you want, read the list, and apply. Every change is recorded, so undo puts the old values back. Almost everything is per-user, so no administrator rights are needed.</description>
+    <releaseNotes>https://github.com/bloforge/debloatx/releases</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

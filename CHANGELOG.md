@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Packaging
+- Dockerfile that builds the portable code on Linux and runs its tests
+- Chocolatey package: an XML `.nuspec` and a PowerShell install script
+
+### Project
+- Browser test in TypeScript, run by Node without a build step
+- `tools/check_versions.py` fails when the version differs between Cargo.toml, the package files, and the changelog
+- `tools/release_notes.py` puts the changelog section for a version into the draft release
+- PowerShell scripts are parsed by the Windows check, so a syntax error fails CI
+
 ## 0.1.0 - 2026-11-28
 
 First release.

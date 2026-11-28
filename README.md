@@ -137,7 +137,7 @@ Pushing a tag like `v0.1.0` builds the zip and opens a **draft** release with th
 
 ## Languages in this repo
 
-The project uses Rust for the program, JavaScript and HTML for the page, Python for a patch checker, PowerShell and Bash for scripts, Nix for a Linux build, and YAML for CI and package manifests. [docs/development.md](docs/development.md) says what each one does and how it's checked.
+The project uses Rust for the program, TypeScript and JavaScript for the page, HTML and CSS for its layout, Python for its checks, PowerShell and Bash for scripts, Nix and Docker for Linux builds, XML for the Chocolatey package, and YAML for CI and package manifests. [docs/development.md](docs/development.md) says what each one does and how it's checked.
 
 ## Contributing
 

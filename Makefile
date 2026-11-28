@@ -6,7 +6,8 @@ check:
 
 test:
 	cargo test --all-targets
-	node site/test/build-reg.test.js
+	node site/test/build-reg.test.ts
+	python3 tools/check_versions.py
 	python3 -m unittest discover -s tools -p 'test_*.py'
 
 # Regenerates the catalog data the web page reads. Run it after changing a tweak.
