@@ -10,6 +10,16 @@
 4. Watch the log at the bottom. Each line is one change, or the reason it failed.
 5. If you want to undo, press **undo everything**. It reverts the journal, newest change first.
 
+## Languages
+
+The language picker is in the top bar. The window starts in your system language if it's one of the eight shipped languages, and English otherwise. Your choice is saved in `%LOCALAPPDATA%\debloatx\settings.json`.
+
+The command line always prints English, so scripts get the same output everywhere.
+
+## About
+
+**about** shows the version, the license, a link to the source and releases, a link to help with translations, and a note that debloatx isn't affiliated with Microsoft.
+
 ## What the labels mean
 
 - **applied** and **pending** show the current state of each setting, read from the registry or the Store when the window opens or you press **refresh**.
