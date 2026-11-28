@@ -51,7 +51,9 @@
     "about_source": "исходный код и релизы",
     "about_disclaimer": "debloatx не создан Microsoft и не связан с Microsoft. Windows является товарным знаком Microsoft.",
     "about_translations": "переводы являются черновиками. если строка звучит неверно, откройте issue или pull request.",
-    "about_help_translate": "помочь с переводом"
+    "about_help_translate": "помочь с переводом",
+    "star_banner": "пожалуйста, поставьте звезду репозиторию!",
+    "star_link": "репозиторий"
   },
   "tweaks": {
     "advertising_id": "отключить рекламный идентификатор",

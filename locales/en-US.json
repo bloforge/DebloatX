@@ -51,7 +51,9 @@
     "about_source": "source code and releases",
     "about_disclaimer": "debloatx is not made by or affiliated with Microsoft. Windows is a trademark of Microsoft.",
     "about_translations": "the translations are drafts. if a line reads wrong, open an issue or a pull request.",
-    "about_help_translate": "help translate"
+    "about_help_translate": "help translate",
+    "star_banner": "please star the repo!",
+    "star_link": "repo"
   },
   "tweaks": {
     "advertising_id": "turn off the advertising id",

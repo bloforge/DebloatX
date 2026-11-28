@@ -51,7 +51,9 @@
     "about_source": "源代码和发布版本",
     "about_disclaimer": "debloatx 不是微软开发的，也与微软没有关联。Windows 是微软的商标。",
     "about_translations": "这些翻译是初稿。如果某句话不通顺，请提交 issue 或 pull request。",
-    "about_help_translate": "帮助翻译"
+    "about_help_translate": "帮助翻译",
+    "star_banner": "请给仓库点个星！",
+    "star_link": "仓库"
   },
   "tweaks": {
     "advertising_id": "关闭广告 ID",

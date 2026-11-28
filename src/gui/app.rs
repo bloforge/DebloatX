@@ -22,6 +22,7 @@ const GREEN: Color32 = Color32::from_rgb(166, 227, 161);
 const AMBER: Color32 = Color32::from_rgb(249, 226, 175);
 const GREY: Color32 = Color32::from_rgb(127, 132, 156);
 const PROJECT_URL: &str = env!("CARGO_PKG_REPOSITORY");
+const STAR_URL: &str = "https://github.com/bloforge/debloatx?utm_source=theactualapp";
 
 /// One tweak as the window shows it.
 struct Row {
@@ -237,6 +238,17 @@ impl DebloatxApp {
                 .ui_with("error_line", &[("error", &format!("{err:#}"))]),
         };
         self.push_log(line);
+    }
+
+    fn star_banner(&self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.label(
+                RichText::new(self.t.ui("star_banner"))
+                    .strong()
+                    .color(AMBER),
+            );
+            ui.hyperlink_to(self.t.ui("star_link"), STAR_URL);
+        });
     }
 
     fn header(&mut self, ui: &mut egui::Ui) {
@@ -481,6 +493,7 @@ impl eframe::App for DebloatxApp {
         self.poll_events(&ctx);
         // Look for worker messages a few times a second, even when nothing is clicked.
         ctx.request_repaint_after(Duration::from_millis(250));
+        egui::Panel::top("star").show(ui, |ui| self.star_banner(ui));
         egui::Panel::top("header").show(ui, |ui| self.header(ui));
         egui::Panel::bottom("footer")
             .resizable(true)

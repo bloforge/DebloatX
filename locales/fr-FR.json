@@ -51,7 +51,9 @@
     "about_source": "code source et versions",
     "about_disclaimer": "debloatx n'est pas édité par Microsoft et n'est pas affilié à Microsoft. Windows est une marque de Microsoft.",
     "about_translations": "les traductions sont des brouillons. si une ligne semble incorrecte, ouvrez un ticket ou une demande de fusion.",
-    "about_help_translate": "aider à traduire"
+    "about_help_translate": "aider à traduire",
+    "star_banner": "merci de mettre une étoile au dépôt !",
+    "star_link": "dépôt"
   },
   "tweaks": {
     "advertising_id": "désactiver l'identifiant publicitaire",
