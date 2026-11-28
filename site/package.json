@@ -1,0 +1,6 @@
+{
+  "name": "debloatx-site",
+  "private": true,
+  "type": "module",
+  "description": "The debloatx web page and its tests. Plain JavaScript, no build step."
+}

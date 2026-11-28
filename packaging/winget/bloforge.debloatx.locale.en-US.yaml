@@ -1,0 +1,18 @@
+PackageIdentifier: bloforge.debloatx
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: bloforge
+PublisherUrl: https://github.com/bloforge
+PackageName: debloatx
+PackageUrl: https://github.com/bloforge/debloatx
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/bloforge/debloatx/blob/main/LICENSE
+ShortDescription: Turn off Windows telemetry, ads, and bundled apps, with undo.
+Description: Tick the changes you want in a window, read the list, and apply. Every change is recorded, so undo puts the old values back. A command line does the same work for scripts.
+Tags:
+- debloat
+- privacy
+- telemetry
+- windows
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

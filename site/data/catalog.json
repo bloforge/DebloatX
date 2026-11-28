@@ -1,0 +1,244 @@
+[
+  {
+    "id": "advertising_id",
+    "category": "privacy",
+    "level": "safe",
+    "title": "turn off the advertising id",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+      "name": "Enabled",
+      "value": 0
+    }
+  },
+  {
+    "id": "tailored_experiences",
+    "category": "privacy",
+    "level": "safe",
+    "title": "stop tailored experiences from diagnostic data",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+      "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+      "value": 0
+    }
+  },
+  {
+    "id": "start_suggestions",
+    "category": "privacy",
+    "level": "safe",
+    "title": "hide suggestions in the start menu",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-338388Enabled",
+      "value": 0
+    }
+  },
+  {
+    "id": "silent_app_installs",
+    "category": "privacy",
+    "level": "safe",
+    "title": "stop silent app installs",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SilentInstalledAppsEnabled",
+      "value": 0
+    }
+  },
+  {
+    "id": "lock_screen_ads",
+    "category": "privacy",
+    "level": "safe",
+    "title": "turn off ads on the lock screen",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "RotatingLockScreenEnabled",
+      "value": 0
+    }
+  },
+  {
+    "id": "tips_notifications",
+    "category": "privacy",
+    "level": "safe",
+    "title": "stop windows tips notifications",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-338389Enabled",
+      "value": 0
+    }
+  },
+  {
+    "id": "bing_search",
+    "category": "privacy",
+    "level": "safe",
+    "title": "stop bing results in start menu search",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+      "name": "BingSearchEnabled",
+      "value": 0
+    }
+  },
+  {
+    "id": "telemetry_policy",
+    "category": "privacy",
+    "level": "advanced",
+    "title": "limit diagnostic data to the lowest level",
+    "action": {
+      "type": "dword",
+      "hive": "LocalMachine",
+      "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+      "name": "AllowTelemetry",
+      "value": 0
+    }
+  },
+  {
+    "id": "copilot_policy",
+    "category": "ai",
+    "level": "safe",
+    "title": "turn off windows copilot",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+      "name": "TurnOffWindowsCopilot",
+      "value": 1
+    }
+  },
+  {
+    "id": "copilot_button",
+    "category": "ai",
+    "level": "safe",
+    "title": "hide the copilot button on the taskbar",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowCopilotButton",
+      "value": 0
+    }
+  },
+  {
+    "id": "file_extensions",
+    "category": "ui",
+    "level": "safe",
+    "title": "show file extensions in explorer",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "HideFileExt",
+      "value": 0
+    }
+  },
+  {
+    "id": "hidden_files",
+    "category": "ui",
+    "level": "safe",
+    "title": "show hidden files in explorer",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Hidden",
+      "value": 1
+    }
+  },
+  {
+    "id": "taskbar_widgets",
+    "category": "ui",
+    "level": "safe",
+    "title": "hide the widgets button on the taskbar",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "TaskbarDa",
+      "value": 0
+    }
+  },
+  {
+    "id": "taskbar_chat",
+    "category": "ui",
+    "level": "safe",
+    "title": "hide the chat button on the taskbar",
+    "action": {
+      "type": "dword",
+      "hive": "CurrentUser",
+      "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "TaskbarMn",
+      "value": 0
+    }
+  },
+  {
+    "id": "bing_news",
+    "category": "apps",
+    "level": "safe",
+    "title": "remove the news app",
+    "action": {
+      "type": "remove_app",
+      "package": "Microsoft.BingNews"
+    }
+  },
+  {
+    "id": "bing_weather",
+    "category": "apps",
+    "level": "safe",
+    "title": "remove the weather app",
+    "action": {
+      "type": "remove_app",
+      "package": "Microsoft.BingWeather"
+    }
+  },
+  {
+    "id": "zune_music",
+    "category": "apps",
+    "level": "safe",
+    "title": "remove the groove music app",
+    "action": {
+      "type": "remove_app",
+      "package": "Microsoft.ZuneMusic"
+    }
+  },
+  {
+    "id": "zune_video",
+    "category": "apps",
+    "level": "safe",
+    "title": "remove the movies and tv app",
+    "action": {
+      "type": "remove_app",
+      "package": "Microsoft.ZuneVideo"
+    }
+  },
+  {
+    "id": "get_started",
+    "category": "apps",
+    "level": "safe",
+    "title": "remove the get started tips app",
+    "action": {
+      "type": "remove_app",
+      "package": "Microsoft.Getstarted"
+    }
+  },
+  {
+    "id": "solitaire",
+    "category": "apps",
+    "level": "advanced",
+    "title": "remove the solitaire collection app",
+    "action": {
+      "type": "remove_app",
+      "package": "Microsoft.MicrosoftSolitaireCollection"
+    }
+  }
+]

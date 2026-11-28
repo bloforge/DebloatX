@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>debloatx: turn off Windows telemetry, ads, and bundled apps</title>
+    <meta
+      name="description"
+      content="Turn off Windows telemetry, ads, and bundled apps. Every change can be undone. Desktop window in eight languages, plus a command line."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#top">debloatx</a>
+      <nav>
+        <a href="#builder">build a patch</a>
+        <a href="#download">download</a>
+        <a href="#verify">verify</a>
+        <a href="#faq">faq</a>
+        <a href="https://github.com/bloforge/debloatx">source</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <h1>Turn off Windows telemetry, ads, and bundled apps.</h1>
+        <p class="lead">
+          Every change can be undone. Tick what you want, read the list, and press apply.
+          debloatx is a Windows program with a window and a command line.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#download">Download</a>
+          <a class="button" href="#builder">Build a .reg patch in your browser</a>
+        </div>
+        <img
+          class="shot"
+          src="assets/window.png"
+          alt="The debloatx window with the list of tweaks and the log at the bottom"
+          width="980"
+          height="731"
+        />
+      </section>
+
+      <section id="builder">
+        <h2>Build a patch file</h2>
+        <p>
+          This page makes the same <code>.reg</code> patch as <code>debloatx export</code>. It
+          runs in your browser and sends nothing anywhere. Open the file in a text editor first,
+          and import it only if you're happy with every line.
+        </p>
+
+        <div class="builder">
+          <div class="controls">
+            <div class="presets">
+              <button id="preset-safe" type="button">safe</button>
+              <button id="preset-none" type="button">none</button>
+            </div>
+            <p id="count" class="count" aria-live="polite">loading tweaks...</p>
+            <div id="tweaks" class="tweaks"></div>
+          </div>
+          <div class="output">
+            <div class="output-head">
+              <span>preview</span>
+              <button id="download" type="button" disabled>download .reg</button>
+            </div>
+            <pre id="preview" aria-label="preview of the patch file"></pre>
+            <p class="note">
+              The download is UTF-16 with a byte order mark, the same as regedit writes.
+            </p>
+          </div>
+        </div>
+
+        <p class="note">
+          This page needs to be served, not opened from a file. Run <code>make site</code> in the
+          repository, then open <code>http://localhost:8000</code>.
+        </p>
+      </section>
+
+      <section id="download">
+        <h2>Download</h2>
+        <p>
+          Each release has a zip with the window (<code>debloatx-gui.exe</code>), the command
+          line (<code>debloatx.exe</code>), the docs, and the patch files.
+        </p>
+        <ol>
+          <li>Open the latest release on GitHub.</li>
+          <li>Download <code>debloatx-&lt;version&gt;-windows-x64.zip</code>.</li>
+          <li>Check it against <code>SHA256SUMS.txt</code>.</li>
+          <li>Unzip it and run <code>debloatx-gui.exe</code>.</li>
+        </ol>
+        <p>
+          <a class="button primary" href="https://github.com/bloforge/debloatx/releases/latest"
+            >Latest release</a
+          >
+        </p>
+        <p class="note">
+          Most tweaks work as a normal user. Machine-wide settings need an administrator terminal.
+          The window says which ones.
+        </p>
+      </section>
+
+      <section id="verify">
+        <h2>Verify your download</h2>
+        <p>In PowerShell, in the folder with the zip and <code>SHA256SUMS.txt</code>:</p>
+        <pre><code>(Get-FileHash .\debloatx-0.1.0-windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+Get-Content .\SHA256SUMS.txt</code></pre>
+        <p>The two hashes must match. If they don't, don't run the program.</p>
+      </section>
+
+      <section id="faq">
+        <h2>Questions</h2>
+        <dl>
+          <dt>What does it change?</dt>
+          <dd>
+            Almost everything is per-user, so no administrator rights are needed. The one exception
+            is an advanced telemetry setting, which is machine-wide. It doesn't touch drivers,
+            services, Windows Update, Microsoft Defender, or the firewall.
+          </dd>
+          <dt>Can I undo it?</dt>
+          <dd>
+            Yes. Every change records the value it replaced, and undo puts them back. Removed apps
+            can be installed again from the Microsoft Store, but the tool can't restore them.
+          </dd>
+          <dt>Does it run in the background?</dt>
+          <dd>No. It makes its changes when you press apply, and then it exits.</dd>
+          <dt>Which languages does it speak?</dt>
+          <dd>
+            English, Deutsch, Español, Français, Italiano, Português (Brasil), Русский, and 简体中文.
+            The translations are drafts and welcome corrections.
+          </dd>
+          <dt>Is it affiliated with Microsoft?</dt>
+          <dd>
+            No. Windows is a trademark of Microsoft. debloatx is open source under GPL-3.0-or-later.
+          </dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        debloatx is free software, licensed under GPL-3.0-or-later.
+        <a href="https://github.com/bloforge/debloatx">Source on GitHub</a>.
+      </p>
+    </footer>
+  </body>
+</html>

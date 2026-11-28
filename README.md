@@ -128,9 +128,16 @@ Pushing a tag like `v0.1.0` builds the zip and opens a **draft** release with th
 | `docs/` | tweaks, architecture, patch files, the journal format, and the window |
 | `tests/` | integration tests, including checks that the patches, docs, and translations match |
 | `examples/` | `list_catalog`, which prints the catalog without touching the registry |
-| `scripts/` | `check.ps1` runs the CI checks locally, `build_release.ps1` packs a release |
+| `site/` | the project page, and a browser version of the patch builder |
+| `tools/` | `check_patch.py` checks a `.reg` file on its own |
+| `scripts/` | `check.ps1` and `check.sh` run the checks, `build_release.ps1` packs a release, `verify_release.ps1` checks a download |
+| `flake.nix`, `Makefile` | Nix build and development shell, and the common tasks |
 | `packaging/` | package manager manifests, with a release checklist |
 | `.github/` | CI and release workflows, and issue and pull request templates |
+
+## Languages in this repo
+
+The project uses Rust for the program, JavaScript and HTML for the page, Python for a patch checker, PowerShell and Bash for scripts, Nix for a Linux build, and YAML for CI and package manifests. [docs/development.md](docs/development.md) says what each one does and how it's checked.
 
 ## Contributing
 

@@ -5,13 +5,15 @@ Package manager manifests for debloatx. Each one points at the release zip.
 | folder | manager | status |
 | --- | --- | --- |
 | `scoop/` | Scoop | template, needs the release hash |
+| `winget/` | winget | template, needs the release hash |
+| `../flake.nix` | Nix | builds on Linux, checked in CI |
 
 ## Release checklist
 
-1. Run `scripts/check.ps1`. Everything must pass.
-2. Run `scripts/build_release.ps1`. It prints the zip's SHA-256.
-3. Create a GitHub release tagged `v<version>` and upload the zip.
-4. Replace `REPLACE_WITH_SHA256_FROM_BUILD_RELEASE` in each manifest with that hash.
-5. Submit the manifest to the package manager's repository.
+1. Run `scripts\check.ps1` on Windows, or `bash scripts/check.sh` elsewhere. Everything must pass.
+2. Tag the release, for example `git tag -a v0.1.0 -m "debloatx 0.1.0"`, and push the tag. The release workflow builds the zip and opens a draft release.
+3. Review the draft on GitHub, then publish it.
+4. Copy the zip's hash from `SHA256SUMS.txt` into `scoop/debloatx.json` and `winget/bloforge.debloatx.installer.yaml`.
+5. Submit the winget manifests to the winget repository. Scoop picks up the Scoop manifest from its bucket.
 
-The manifest's version must match `Cargo.toml` and `CHANGELOG.md`.
+The manifest versions must match `Cargo.toml` and `CHANGELOG.md`.

@@ -20,7 +20,7 @@ First release.
 - `export` writes a `.reg` patch for a preset, or the undo for the journal with `--undo`
 
 ### Tweaks
-- 22 tweaks across privacy, Copilot, File Explorer and the taskbar, and bundled apps. The full list is in `docs/tweaks.md`.
+- 20 tweaks across privacy, Copilot, File Explorer and the taskbar, and bundled apps. The full list is in `docs/tweaks.md`.
 - Each tweak is marked `safe` or `advanced`. Only safe tweaks are selected by default.
 - Bundled apps can be removed. Removal can't be undone from the tool, so reinstall from the Microsoft Store.
 

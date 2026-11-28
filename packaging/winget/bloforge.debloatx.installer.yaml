@@ -1,0 +1,16 @@
+PackageIdentifier: bloforge.debloatx
+PackageVersion: 0.1.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: debloatx-gui.exe
+  PortableCommandAlias: debloatx-gui
+- RelativeFilePath: debloatx.exe
+  PortableCommandAlias: debloatx
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/bloforge/debloatx/releases/download/v0.1.0/debloatx-0.1.0-windows-x64.zip
+  # Replace with the hash from SHA256SUMS.txt for the published release.
+  InstallerSha256: REPLACE_WITH_SHA256_FROM_SHA256SUMS
+ManifestType: installer
+ManifestVersion: 1.6.0

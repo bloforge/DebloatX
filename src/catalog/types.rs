@@ -2,7 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Category {
     Privacy,
     Ai,
@@ -23,7 +24,8 @@ impl Category {
 
 /// `Safe` tweaks don't change how Windows behaves day to day. `Advanced` ones can
 /// remove something a person might use, or need an administrator terminal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Level {
     Safe,
     Advanced,
@@ -56,7 +58,8 @@ impl Hive {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
 pub enum Action {
     /// Set a DWORD value under the given hive.
     Dword {
@@ -69,7 +72,7 @@ pub enum Action {
     RemoveApp { package: &'static str },
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize)]
 pub struct Tweak {
     pub id: &'static str,
     pub category: Category,
