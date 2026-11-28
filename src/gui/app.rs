@@ -1,13 +1,16 @@
-//! The window itself: a list of tweaks grouped by category, a footer with the
-//! apply button and a log, and a confirm dialog before anything changes.
+//! The window itself: a list of tweaks grouped by category, a header with the actions and the
+//! language picker, a footer with the log, a confirm dialog before anything changes, and an
+//! About window.
 //!
-//! Nothing slow runs on this thread. Reading settings, applying, and undoing all happen in
+//! Nothing slow runs on this thread. Reading settings, applying, and undoing happen in
 //! `worker`, and the window only redraws with the results.
 
 use super::worker::{self, Event, Reading};
 use crate::catalog::{self, Action, Category, Level, Tweak};
 use crate::export::reg;
+use crate::i18n::{self, Translator};
 use crate::journal;
+use crate::settings::{self, Settings};
 use eframe::egui::{self, Align2, Color32, RichText};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -18,6 +21,7 @@ const LOG_LIMIT: usize = 300;
 const GREEN: Color32 = Color32::from_rgb(166, 227, 161);
 const AMBER: Color32 = Color32::from_rgb(249, 226, 175);
 const GREY: Color32 = Color32::from_rgb(127, 132, 156);
+const PROJECT_URL: &str = env!("CARGO_PKG_REPOSITORY");
 
 /// One tweak as the window shows it.
 struct Row {
@@ -36,11 +40,16 @@ enum Confirm {
 pub struct DebloatxApp {
     rows: Vec<Row>,
     journal_path: PathBuf,
+    settings_path: PathBuf,
+    settings: Settings,
+    t: Translator,
+    languages: Vec<(&'static str, String)>,
     log: Vec<String>,
     /// Set while a background job runs. The buttons are disabled until it finishes.
     events: Option<Receiver<Event>>,
     confirm: Option<Confirm>,
     show_advanced: bool,
+    show_about: bool,
     /// Whether the next reading keeps the ticks the person already made.
     keep_selection_on_read: bool,
     needs_first_read: bool,
@@ -48,6 +57,14 @@ pub struct DebloatxApp {
 
 impl DebloatxApp {
     pub fn new() -> Self {
+        let settings_path = settings::default_path();
+        let settings = settings::load(&settings_path);
+        let code = settings
+            .language
+            .clone()
+            .unwrap_or_else(|| i18n::system_language().to_string());
+        let t = Translator::new(&code);
+        let log = vec![t.ui("ready").to_string()];
         Self {
             rows: catalog::all()
                 .map(|tweak| Row {
@@ -57,10 +74,15 @@ impl DebloatxApp {
                 })
                 .collect(),
             journal_path: journal::default_path(),
-            log: vec!["ready. nothing changes until you press apply and confirm.".to_string()],
+            settings_path,
+            settings,
+            t,
+            languages: i18n::available(),
+            log,
             events: None,
             confirm: None,
             show_advanced: false,
+            show_about: false,
             keep_selection_on_read: false,
             needs_first_read: true,
         }
@@ -70,11 +92,22 @@ impl DebloatxApp {
         self.events.is_some()
     }
 
-    fn push_log(&mut self, line: impl Into<String>) {
-        self.log.push(line.into());
+    fn push_log(&mut self, line: String) {
+        self.log.push(line);
         if self.log.len() > LOG_LIMIT {
             let excess = self.log.len() - LOG_LIMIT;
             self.log.drain(..excess);
+        }
+    }
+
+    fn set_language(&mut self, code: &str) {
+        self.t = Translator::new(code);
+        self.settings.language = Some(self.t.code().to_string());
+        if let Err(err) = settings::save(&self.settings_path, &self.settings) {
+            let line = self
+                .t
+                .ui_with("error_line", &[("error", &format!("{err:#}"))]);
+            self.push_log(line);
         }
     }
 
@@ -113,10 +146,11 @@ impl DebloatxApp {
             // Applied rows can't be ticked, so they never stay selected.
             row.selected = selected && applied != Some(true);
         }
-        match first_error {
-            Some(err) => self.push_log(format!("could not read settings: {err}")),
-            None => self.push_log("settings read"),
-        }
+        let line = match first_error {
+            Some(err) => self.t.ui_with("could_not_read", &[("error", &err)]),
+            None => self.t.ui("settings_read").to_string(),
+        };
+        self.push_log(line);
     }
 
     fn pending_selected(&self) -> Vec<&'static str> {
@@ -128,14 +162,18 @@ impl DebloatxApp {
     }
 
     fn start_apply(&mut self, ids: Vec<&'static str>, ctx: &egui::Context) {
-        self.push_log(format!("applying {} tweak(s)", ids.len()));
+        let line = self
+            .t
+            .ui_with("applying", &[("count", &ids.len().to_string())]);
+        self.push_log(line);
         let (tx, rx) = mpsc::channel();
         worker::apply(ids, self.journal_path.clone(), tx, ctx.clone());
         self.events = Some(rx);
     }
 
     fn start_undo(&mut self, ctx: &egui::Context) {
-        self.push_log("reverting the journal, newest change first");
+        let line = self.t.ui("reverting").to_string();
+        self.push_log(line);
         let (tx, rx) = mpsc::channel();
         worker::undo(self.journal_path.clone(), tx, ctx.clone());
         self.events = Some(rx);
@@ -149,19 +187,31 @@ impl DebloatxApp {
             }
         }
         for event in incoming {
-            match event {
-                Event::Log(line) => self.push_log(line),
+            let line = match event {
+                Event::Applied(id) => self.t.ui_with("applied_line", &[("id", id)]),
+                Event::Failed { id, error } => self
+                    .t
+                    .ui_with("failed_line", &[("id", id), ("error", &error)]),
+                Event::Reverted(id) => self.t.ui_with("reverted_line", &[("id", id)]),
+                Event::NotRestorable(package) => {
+                    self.t.ui_with("not_restorable", &[("package", &package)])
+                }
+                Event::Error(error) => self.t.ui_with("error_line", &[("error", &error)]),
                 Event::Readings(readings) => {
                     self.events = None;
                     self.apply_readings(readings);
+                    continue;
                 }
                 Event::Done => {
                     self.events = None;
-                    self.push_log("done");
+                    let done = self.t.ui("done").to_string();
+                    self.push_log(done);
                     // Read the settings again, keeping the ticks as they are.
                     self.start_read(true, ctx);
+                    continue;
                 }
-            }
+            };
+            self.push_log(line);
         }
     }
 
@@ -174,14 +224,19 @@ impl DebloatxApp {
             .collect();
         let path = PathBuf::from("debloatx-selection.reg");
         let text = reg::preset_text(&tweaks);
-        match reg::write(&path, &text) {
-            Ok(()) => self.push_log(format!(
-                "saved {} tweak(s) to {}",
-                tweaks.len(),
-                path.display()
-            )),
-            Err(err) => self.push_log(format!("error: {err:#}")),
-        }
+        let line = match reg::write(&path, &text) {
+            Ok(()) => self.t.ui_with(
+                "saved_selection",
+                &[
+                    ("count", &tweaks.len().to_string()),
+                    ("path", &path.display().to_string()),
+                ],
+            ),
+            Err(err) => self
+                .t
+                .ui_with("error_line", &[("error", &format!("{err:#}"))]),
+        };
+        self.push_log(line);
     }
 
     fn header(&mut self, ui: &mut egui::Ui) {
@@ -190,17 +245,12 @@ impl DebloatxApp {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             ui.heading("debloatx");
-            ui.label(
-                RichText::new(
-                    "turn off telemetry, ads and bundled apps. every change can be undone.",
-                )
-                .color(GREY),
-            );
+            ui.label(RichText::new(self.t.ui("subtitle")).color(GREY));
         });
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui
-                .add_enabled(!busy, egui::Button::new("select safe"))
+                .add_enabled(!busy, egui::Button::new(self.t.ui("select_safe")))
                 .clicked()
             {
                 for row in &mut self.rows {
@@ -208,38 +258,59 @@ impl DebloatxApp {
                 }
             }
             if ui
-                .add_enabled(!busy, egui::Button::new("select none"))
+                .add_enabled(!busy, egui::Button::new(self.t.ui("select_none")))
                 .clicked()
             {
                 for row in &mut self.rows {
                     row.selected = false;
                 }
             }
-            ui.checkbox(&mut self.show_advanced, "show advanced");
+            ui.checkbox(&mut self.show_advanced, self.t.ui("show_advanced"));
             ui.separator();
             if ui
-                .add_enabled(!busy, egui::Button::new("refresh"))
+                .add_enabled(!busy, egui::Button::new(self.t.ui("refresh")))
                 .clicked()
             {
                 self.start_read(true, &ctx);
             }
             if ui
-                .add_enabled(!busy, egui::Button::new("save selection as .reg"))
+                .add_enabled(!busy, egui::Button::new(self.t.ui("save_selection")))
                 .clicked()
             {
                 self.save_selection();
             }
             if ui
-                .add_enabled(!busy, egui::Button::new("undo everything"))
+                .add_enabled(!busy, egui::Button::new(self.t.ui("undo_everything")))
                 .clicked()
             {
                 self.confirm = Some(Confirm::Undo);
+            }
+            ui.separator();
+            if ui.button(self.t.ui("about")).clicked() {
+                self.show_about = true;
+            }
+            ui.label(self.t.ui("language"));
+            let current = self.t.code();
+            let mut chosen = None;
+            egui::ComboBox::from_id_salt("language")
+                .selected_text(self.t.native_name())
+                .show_ui(ui, |ui| {
+                    for (code, name) in &self.languages {
+                        if ui.selectable_label(*code == current, name).clicked() {
+                            chosen = Some(*code);
+                        }
+                    }
+                });
+            if let Some(code) = chosen.filter(|code| *code != current) {
+                self.set_language(code);
             }
         });
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             let ids = self.pending_selected();
-            let label = format!("apply {} selected", ids.len());
+            let label = self
+                .t
+                .ui_with("apply_selected", &[("count", &ids.len().to_string())]);
             if ui
                 .add_enabled(!busy && !ids.is_empty(), egui::Button::new(label))
                 .clicked()
@@ -248,7 +319,7 @@ impl DebloatxApp {
             }
             if busy {
                 ui.spinner();
-                ui.label("working...");
+                ui.label(self.t.ui("working"));
             }
         });
         ui.add_space(4.0);
@@ -265,7 +336,11 @@ impl DebloatxApp {
                 Category::Apps,
             ] {
                 ui.add_space(8.0);
-                ui.label(RichText::new(category_title(category)).strong().size(15.0));
+                ui.label(
+                    RichText::new(self.t.ui(category_key(category)))
+                        .strong()
+                        .size(15.0),
+                );
                 ui.separator();
                 for row in &mut self.rows {
                     if row.tweak.category != category {
@@ -274,7 +349,7 @@ impl DebloatxApp {
                     if !show_advanced && row.tweak.level == Level::Advanced {
                         continue;
                     }
-                    tweak_row(ui, row, busy);
+                    tweak_row(ui, row, busy, &self.t);
                 }
             }
         });
@@ -297,17 +372,20 @@ impl DebloatxApp {
             return;
         };
         let mut decision = None;
-        egui::Window::new("are you sure?")
+        egui::Window::new(self.t.ui("confirm_title"))
             .collapsible(false)
             .resizable(false)
             .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
             .show(ctx, |ui| match &confirm {
                 Confirm::Apply(ids) => {
-                    ui.label(format!("apply {} change(s)?", ids.len()));
+                    ui.label(
+                        self.t
+                            .ui_with("confirm_apply", &[("count", &ids.len().to_string())]),
+                    );
                     ui.add_space(4.0);
                     for id in ids {
                         if let Some(tweak) = catalog::find(id) {
-                            ui.label(format!("- {}", tweak.title));
+                            ui.label(format!("- {}", self.t.tweak(tweak.id)));
                         }
                     }
                     if ids
@@ -316,34 +394,28 @@ impl DebloatxApp {
                         .any(|tweak| tweak.needs_admin())
                     {
                         ui.add_space(4.0);
-                        ui.label(
-                            RichText::new("machine-wide settings need debloatx to run as administrator. those lines will fail without it.")
-                                .color(AMBER),
-                        );
+                        ui.label(RichText::new(self.t.ui("confirm_admin")).color(AMBER));
                     }
                     ui.add_space(4.0);
-                    ui.label(
-                        RichText::new("app removals can't be undone here. reinstall them from the store.")
-                            .color(GREY),
-                    );
+                    ui.label(RichText::new(self.t.ui("confirm_app_removal")).color(GREY));
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        if ui.button("apply").clicked() {
+                        if ui.button(self.t.ui("apply")).clicked() {
                             decision = Some(true);
                         }
-                        if ui.button("cancel").clicked() {
+                        if ui.button(self.t.ui("cancel")).clicked() {
                             decision = Some(false);
                         }
                     });
                 }
                 Confirm::Undo => {
-                    ui.label("revert every change in the journal, newest first?");
+                    ui.label(self.t.ui("confirm_undo"));
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        if ui.button("undo").clicked() {
+                        if ui.button(self.t.ui("undo")).clicked() {
                             decision = Some(true);
                         }
-                        if ui.button("cancel").clicked() {
+                        if ui.button(self.t.ui("cancel")).clicked() {
                             decision = Some(false);
                         }
                     });
@@ -361,6 +433,34 @@ impl DebloatxApp {
             None => {}
         }
     }
+
+    fn about_window(&mut self, ctx: &egui::Context) {
+        if !self.show_about {
+            return;
+        }
+        let version = env!("CARGO_PKG_VERSION");
+        egui::Window::new(self.t.ui("about"))
+            .open(&mut self.show_about)
+            .collapsible(false)
+            .resizable(false)
+            .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
+            .show(ctx, |ui| {
+                ui.heading("debloatx");
+                ui.label(self.t.ui("tagline"));
+                ui.add_space(6.0);
+                ui.label(self.t.ui_with("about_version", &[("version", version)]));
+                ui.label(self.t.ui("about_license"));
+                ui.add_space(6.0);
+                ui.hyperlink_to(self.t.ui("about_source"), PROJECT_URL);
+                ui.hyperlink_to(
+                    self.t.ui("about_help_translate"),
+                    format!("{PROJECT_URL}/tree/main/locales"),
+                );
+                ui.add_space(8.0);
+                ui.label(RichText::new(self.t.ui("about_disclaimer")).color(GREY));
+                ui.label(RichText::new(self.t.ui("about_translations")).color(GREY));
+            });
+    }
 }
 
 impl Default for DebloatxApp {
@@ -374,7 +474,8 @@ impl eframe::App for DebloatxApp {
         let ctx = ui.ctx().clone();
         if self.needs_first_read {
             self.needs_first_read = false;
-            self.push_log("reading settings...");
+            let line = self.t.ui("reading_settings").to_string();
+            self.push_log(line);
             self.start_read(false, &ctx);
         }
         self.poll_events(&ctx);
@@ -387,33 +488,34 @@ impl eframe::App for DebloatxApp {
             .show(ui, |ui| self.footer(ui));
         egui::CentralPanel::default().show(ui, |ui| self.tweak_list(ui));
         self.confirm_dialog(&ctx);
+        self.about_window(&ctx);
     }
 }
 
-fn tweak_row(ui: &mut egui::Ui, row: &mut Row, busy: bool) {
+fn tweak_row(ui: &mut egui::Ui, row: &mut Row, busy: bool, t: &Translator) {
     ui.horizontal(|ui| {
         let can_select = !busy && row.applied == Some(false);
         ui.add_enabled(
             can_select,
-            egui::Checkbox::new(&mut row.selected, row.tweak.title),
+            egui::Checkbox::new(&mut row.selected, t.tweak(row.tweak.id)),
         )
         .on_hover_text(row.tweak.id);
 
         let (text, color) = match row.applied {
-            Some(true) => ("applied", GREEN),
-            Some(false) => ("pending", GREY),
-            None if busy => ("reading...", GREY),
-            None => ("unknown", GREY),
+            Some(true) => (t.ui("applied"), GREEN),
+            Some(false) => (t.ui("pending"), GREY),
+            None if busy => (t.ui("reading"), GREY),
+            None => (t.ui("unknown"), GREY),
         };
         ui.label(RichText::new(text).color(color).small());
         if row.tweak.level == Level::Advanced {
-            ui.label(RichText::new("advanced").color(AMBER).small());
+            ui.label(RichText::new(t.ui("advanced")).color(AMBER).small());
         }
         if row.tweak.needs_admin() {
-            ui.label(RichText::new("admin").color(AMBER).small());
+            ui.label(RichText::new(t.ui("admin")).color(AMBER).small());
         }
         if matches!(row.tweak.action, Action::RemoveApp { .. }) {
-            ui.label(RichText::new("removes an app").color(GREY).small());
+            ui.label(RichText::new(t.ui("removes_app")).color(GREY).small());
         }
     });
 }
@@ -426,11 +528,11 @@ fn default_pick(tweak: &Tweak, applied: Option<bool>) -> bool {
         && !matches!(tweak.action, Action::RemoveApp { .. })
 }
 
-fn category_title(category: Category) -> &'static str {
+fn category_key(category: Category) -> &'static str {
     match category {
-        Category::Privacy => "privacy",
-        Category::Ai => "ai",
-        Category::Ui => "explorer and taskbar",
-        Category::Apps => "bundled apps",
+        Category::Privacy => "category_privacy",
+        Category::Ai => "category_ai",
+        Category::Ui => "category_ui",
+        Category::Apps => "category_apps",
     }
 }

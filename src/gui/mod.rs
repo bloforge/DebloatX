@@ -2,6 +2,7 @@
 //! command line, so the two behave the same way.
 
 mod app;
+mod fonts;
 mod worker;
 
 use anyhow::{Result, anyhow};
@@ -19,7 +20,10 @@ pub fn run() -> Result<()> {
     eframe::run_native(
         "debloatx",
         options,
-        Box::new(|_cc| Ok(Box::new(app::DebloatxApp::new()))),
+        Box::new(|cc| {
+            fonts::install(&cc.egui_ctx);
+            Ok(Box::new(app::DebloatxApp::new()))
+        }),
     )
     .map_err(|err| anyhow!("failed to open the window: {err}"))
 }

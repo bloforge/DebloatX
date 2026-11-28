@@ -1,17 +1,21 @@
-//! Background work for the window: reading settings, applying, and undoing. The window
-//! never waits on any of it, so it keeps responding and redrawing. Results come back over
-//! a channel, and each message wakes the window.
+//! Background work for the window: reading settings, applying, and undoing. The window never
+//! waits on any of it, so it keeps responding and redrawing. Results come back over a channel
+//! as plain data, and the window turns them into text in the chosen language.
 
 use crate::catalog::{self, Tweak};
 use crate::engine;
-use crate::journal::Journal;
+use crate::journal::{Journal, Kind};
 use eframe::egui;
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
 use std::thread;
 
 pub enum Event {
-    Log(String),
+    Applied(&'static str),
+    Failed { id: &'static str, error: String },
+    Reverted(&'static str),
+    NotRestorable(String),
+    Error(String),
     Done,
     Readings(Vec<Reading>),
 }
@@ -32,10 +36,6 @@ impl Reporter {
     fn send(&self, event: Event) {
         let _ = self.events.send(event);
         self.ctx.request_repaint();
-    }
-
-    fn log(&self, line: impl Into<String>) {
-        self.send(Event::Log(line.into()));
     }
 }
 
@@ -66,7 +66,7 @@ pub fn apply(
         let mut journal = match Journal::load(&journal_path) {
             Ok(journal) => journal,
             Err(err) => {
-                report.log(format!("error: {err:#}"));
+                report.send(Event::Error(format!("{err:#}")));
                 report.send(Event::Done);
                 return;
             }
@@ -80,13 +80,14 @@ pub fn apply(
                     journal.entries.push(entry);
                     // Save after each change, so an interrupted run can still be undone.
                     if let Err(err) = journal.save(&journal_path) {
-                        report.log(format!("error: {err:#}"));
+                        report.send(Event::Error(format!("{err:#}")));
                     }
-                    report.log(format!("applied {id}"));
+                    report.send(Event::Applied(id));
                 }
-                Err(err) => {
-                    report.log(format!("failed {id}: {err:#}"));
-                }
+                Err(err) => report.send(Event::Failed {
+                    id,
+                    error: format!("{err:#}"),
+                }),
             }
         }
         report.send(Event::Done);
@@ -99,21 +100,36 @@ pub fn undo(journal_path: PathBuf, events: Sender<Event>, ctx: egui::Context) {
         let mut journal = match Journal::load(&journal_path) {
             Ok(journal) => journal,
             Err(err) => {
-                report.log(format!("error: {err:#}"));
+                report.send(Event::Error(format!("{err:#}")));
                 report.send(Event::Done);
                 return;
             }
         };
         while let Some(entry) = journal.entries.pop() {
-            match engine::revert_one(&entry) {
-                Ok(Some(note)) => report.log(note),
-                Ok(None) => report.log(format!("reverted {}", entry.id)),
-                Err(err) => report.log(format!("failed {}: {err:#}", entry.id)),
+            let id = tweak_id(&entry.id);
+            match &entry.kind {
+                Kind::Removed { package } => report.send(Event::NotRestorable(package.clone())),
+                Kind::Dword { .. } => match engine::revert_one(&entry) {
+                    Ok(_) => report.send(Event::Reverted(id)),
+                    Err(err) => report.send(Event::Failed {
+                        id,
+                        error: format!("{err:#}"),
+                    }),
+                },
             }
             if let Err(err) = journal.save(&journal_path) {
-                report.log(format!("error: {err:#}"));
+                report.send(Event::Error(format!("{err:#}")));
             }
         }
         report.send(Event::Done);
     });
+}
+
+/// Journal entries store ids as text. Map them back to the catalog's static id when there's
+/// a match, so events can carry `&'static str`. Unknown ids come back as-is, leaked once.
+fn tweak_id(id: &str) -> &'static str {
+    match catalog::find(id) {
+        Some(tweak) => tweak.id,
+        None => Box::leak(id.to_string().into_boxed_str()),
+    }
 }

@@ -11,6 +11,8 @@ pub mod engine;
 pub mod export;
 #[cfg(feature = "gui")]
 pub mod gui;
+pub mod i18n;
 pub mod journal;
 pub mod output;
 pub mod preset;
+pub mod settings;

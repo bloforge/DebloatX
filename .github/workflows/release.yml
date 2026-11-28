@@ -1,0 +1,43 @@
+name: release
+
+# Pushing a tag like v0.1.0 builds the zip and opens a draft release.
+# Review the draft on GitHub, then publish it yourself.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: check the tag matches Cargo.toml
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          if ("v$version" -ne $env:GITHUB_REF_NAME) {
+            throw "tag $env:GITHUB_REF_NAME does not match Cargo.toml version $version"
+          }
+
+      - name: test
+        run: cargo test --all-targets
+
+      - name: package
+        shell: pwsh
+        run: ./scripts/build_release.ps1
+
+      - name: open a draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = (Get-ChildItem dist -File).FullName
+          gh release create $env:GITHUB_REF_NAME $files --draft --title "debloatx $env:GITHUB_REF_NAME" --generate-notes
