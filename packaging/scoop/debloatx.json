@@ -1,0 +1,21 @@
+{
+    "version": "0.1.0",
+    "description": "Turn off Windows telemetry, ads, and bundled apps from the command line, with undo",
+    "homepage": "https://github.com/bloforge/debloatx",
+    "license": "GPL-3.0-or-later",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/bloforge/debloatx/releases/download/v0.1.0/debloatx-windows-x64.zip",
+            "hash": "REPLACE_WITH_SHA256_FROM_BUILD_RELEASE"
+        }
+    },
+    "bin": "debloatx.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/bloforge/debloatx/releases/download/v$version/debloatx-windows-x64.zip"
+            }
+        }
+    }
+}
