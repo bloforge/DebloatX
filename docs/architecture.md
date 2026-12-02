@@ -1,6 +1,6 @@
 # Architecture
 
-debloatx is a library with a thin command-line layer on top. The library holds all the logic, so it can be tested without running the binary.
+DebloatX is a library with a thin command-line layer on top. The library holds all the logic, so it can be tested without running the binary.
 
 ## Layers
 

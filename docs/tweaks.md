@@ -36,7 +36,7 @@ Every tweak has an id, a level, and a category. `debloatx list` shows the same i
 
 ## Apps
 
-Removing an app can't be undone by debloatx. Reinstall it from the Microsoft Store.
+Removing an app can't be undone by DebloatX. Reinstall it from the Microsoft Store.
 
 | id | level | what it does | undo |
 | --- | --- | --- | --- |

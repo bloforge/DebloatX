@@ -1,20 +1,20 @@
-# debloatx
+# DebloatX
 
 **Turn off Windows telemetry, ads, and bundled apps. Every change can be undone.**
 
-[![Latest release](https://img.shields.io/github/v/release/bloforge/debloatx?label=latest%20release)](https://github.com/bloforge/debloatx/releases/latest)
-[![CI](https://github.com/bloforge/debloatx/actions/workflows/ci.yml/badge.svg)](https://github.com/bloforge/debloatx/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/bloforge/debloatx?label=latest%20release)](https://github.com/bloforge/DebloatX/releases/latest)
+[![CI](https://github.com/bloforge/DebloatX/actions/workflows/ci.yml/badge.svg)](https://github.com/bloforge/DebloatX/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-![The debloatx window](assets/window.png)
+![The DebloatX window](assets/window.png)
 
-debloatx is a Windows program with a window and a command line. You tick the changes you want, read the list, and press apply. Every change is written to a journal first, so **undo everything** puts the old values back. Nothing happens until you confirm.
+DebloatX is a Windows program with a window and a command line. You tick the changes you want, read the list, and press apply. Every change is written to a journal first, so **undo everything** puts the old values back. Nothing happens until you confirm.
 
 ![Apply and undo from the window](assets/demo.gif)
 
 ## Get started
 
-1. Open the [latest release](https://github.com/bloforge/debloatx/releases/latest) and download `debloatx-<version>-windows-x64.zip`.
+1. Open the [latest release](https://github.com/bloforge/DebloatX/releases/latest) and download `debloatx-<version>-windows-x64.zip`.
 2. Check the download against `SHA256SUMS.txt` (see [Verify your download](#verify-your-download)).
 3. Unzip it and run `debloatx-gui.exe`.
 4. Read the list. The safe tweaks are already ticked. Press **apply** and confirm.
@@ -145,7 +145,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Translations are the easiest place to st
 
 ## Credits
 
-debloatx is its own code, but it learned from the projects that came before it: [Win11Debloat](https://github.com/Raphire/Win11Debloat), [privacy.sexy](https://github.com/undergroundwires/privacy.sexy), [Sophia Script](https://github.com/farag2/Sophia-Script-for-Windows), and [WinUtil](https://github.com/ChrisTitusTech/winutil). The way they name settings, present choices, and explain risks shaped this project.
+DebloatX is its own code, but it learned from the projects that came before it: [Win11Debloat](https://github.com/Raphire/Win11Debloat), [privacy.sexy](https://github.com/undergroundwires/privacy.sexy), [Sophia Script](https://github.com/farag2/Sophia-Script-for-Windows), and [WinUtil](https://github.com/ChrisTitusTech/winutil). The way they name settings, present choices, and explain risks shaped this project.
 
 ## License
 

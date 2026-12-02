@@ -1,6 +1,6 @@
 # Patch files
 
-A patch file is a `.reg` file. Windows' registry editor imports it, and it's plain text, so you can read every line before you run it. debloatx can write two kinds:
+A patch file is a `.reg` file. Windows' registry editor imports it, and it's plain text, so you can read every line before you run it. DebloatX can write two kinds:
 
 - **preset patches** set every tweak in a preset to its target value. Ship one, review one, or use one on another machine.
 - **undo patches** restore what the journal recorded on this machine.

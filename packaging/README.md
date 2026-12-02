@@ -1,6 +1,6 @@
 # Packaging
 
-Package manager manifests for debloatx. Each one points at the release zip.
+Package manager manifests for DebloatX. Each one points at the release zip.
 
 | folder | manager | status |
 | --- | --- | --- |

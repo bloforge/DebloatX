@@ -1,6 +1,6 @@
 # Development
 
-debloatx uses several languages, each for the job it's best at. This page says what each one does and how it's checked. The shell script `scripts/check.sh` runs the non-Windows checks, and `scripts/check.ps1` runs the Windows ones. CI runs both.
+DebloatX uses several languages, each for the job it's best at. This page says what each one does and how it's checked. The shell script `scripts/check.sh` runs the non-Windows checks, and `scripts/check.ps1` runs the Windows ones. CI runs both.
 
 | language | where | what it does | how it's checked |
 | --- | --- | --- | --- |
