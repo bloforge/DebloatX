@@ -18,7 +18,7 @@ The command line always prints English, so scripts get the same output everywher
 
 ## About
 
-**about** shows the version, the license, a link to the source and releases, a link to help with translations, and a note that debloatx isn't affiliated with Microsoft.
+**about** shows the version, the license, a link to the source and releases, a link to help with translations, and a note that DebloatX isn't affiliated with Microsoft.
 
 ## What the labels mean
 

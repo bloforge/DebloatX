@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for looking at debloatx. Small fixes can go straight to a pull request. For a new tweak or a change to how something works, open an issue first so we can talk it through.
+Thanks for looking at DebloatX. Small fixes can go straight to a pull request. For a new tweak or a change to how something works, open an issue first so we can talk it through.
 
 ## Setup
 
